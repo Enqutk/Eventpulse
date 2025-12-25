@@ -3,7 +3,7 @@ const { body, validationResult, query } = require('express-validator');
 const multer = require('multer');
 const path = require('path');
 const prisma = require('../config/database');
-const { authenticateToken, requireOrganizer } = require('../middleware/auth');
+const { authenticateToken, requireOrganizer, requireAdminOrOrganizer } = require('../middleware/auth');
 const PulseEngine = require('../utils/pulseEngine');
 
 const router = express.Router();
@@ -91,6 +91,7 @@ router.get('/', [
     // Transform to match expected format
     const formattedEvents = events.map(event => ({
       ...event,
+      organizer_id: event.organizerId,
       organizer_name: event.organizer.name,
       status: event.status.toLowerCase(),
       event_date: event.eventDate,
@@ -138,6 +139,7 @@ router.get('/:id', async (req, res) => {
     // Transform to match expected format
     const formattedEvent = {
       ...event,
+      organizer_id: event.organizerId,
       organizer_name: event.organizer.name,
       organizer_email: event.organizer.email,
       status: event.status.toLowerCase(),
@@ -159,8 +161,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// Create event (Organizer only)
-router.post('/', authenticateToken, requireOrganizer, upload.single('poster'), [
+// Create event (Organizer or Admin only)
+router.post('/', authenticateToken, requireAdminOrOrganizer, upload.single('poster'), [
   body('title').trim().isLength({ min: 3 }).withMessage('Title must be at least 3 characters'),
   body('description').optional().isString(),
   body('category').optional().isString(),
@@ -234,8 +236,8 @@ router.post('/', authenticateToken, requireOrganizer, upload.single('poster'), [
   }
 });
 
-// Update event (Organizer only)
-router.put('/:id', authenticateToken, requireOrganizer, upload.single('poster'), [
+// Update event (Organizer or Admin only)
+router.put('/:id', authenticateToken, requireAdminOrOrganizer, upload.single('poster'), [
   body('title').optional().trim().isLength({ min: 3 }),
   body('description').optional().isString(),
   body('category').optional().isString(),
@@ -245,12 +247,14 @@ router.put('/:id', authenticateToken, requireOrganizer, upload.single('poster'),
   try {
     const { id } = req.params;
 
-    // Check if event exists and belongs to organizer
+    // Check if event exists and belongs to organizer (or allow admin to edit any event)
+    const whereClause = { id: parseInt(id) };
+    if (req.user.role?.toLowerCase() !== 'admin') {
+      whereClause.organizerId = req.user.id;
+    }
+
     const existingEvent = await prisma.event.findFirst({
-      where: {
-        id: parseInt(id),
-        organizerId: req.user.id
-      }
+      where: whereClause
     });
 
     if (!existingEvent) {
@@ -320,16 +324,19 @@ router.put('/:id', authenticateToken, requireOrganizer, upload.single('poster'),
   }
 });
 
-// Delete event (Organizer only)
-router.delete('/:id', authenticateToken, requireOrganizer, async (req, res) => {
+// Delete event (Organizer or Admin only)
+router.delete('/:id', authenticateToken, requireAdminOrOrganizer, async (req, res) => {
   try {
     const { id } = req.params;
 
+    // Check if event exists and belongs to organizer (or allow admin to delete any event)
+    const whereClause = { id: parseInt(id) };
+    if (req.user.role?.toLowerCase() !== 'admin') {
+      whereClause.organizerId = req.user.id;
+    }
+
     const event = await prisma.event.findFirst({
-      where: {
-        id: parseInt(id),
-        organizerId: req.user.id
-      }
+      where: whereClause
     });
 
     if (!event) {

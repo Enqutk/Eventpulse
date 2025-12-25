@@ -11,8 +11,7 @@ export default function RegisterPage() {
     name: '',
     email: '',
     password: '',
-    confirmPassword: '',
-    role: 'attendee'
+    confirmPassword: ''
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -40,7 +39,8 @@ export default function RegisterPage() {
     setLoading(true)
 
     try {
-      await register(formData.name, formData.email, formData.password, formData.role)
+      // Only attendees can register - organizers must be created by admin
+      await register(formData.name, formData.email, formData.password)
       router.push('/')
     } catch (err: any) {
       setError(err.response?.data?.error || 'Registration failed')
@@ -89,21 +89,6 @@ export default function RegisterPage() {
                 required
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Role
-              </label>
-              <select
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-              >
-                <option value="attendee">Attendee</option>
-                <option value="organizer">Organizer</option>
-              </select>
             </div>
 
             <div>

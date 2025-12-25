@@ -7,14 +7,14 @@ interface User {
   id: number
   name: string
   email: string
-  role: 'attendee' | 'organizer'
+  role: 'attendee' | 'organizer' | 'admin'
 }
 
 interface AuthContextType {
   user: User | null
   token: string | null
   login: (email: string, password: string) => Promise<void>
-  register: (name: string, email: string, password: string, role?: string) => Promise<void>
+  register: (name: string, email: string, password: string) => Promise<void>
   logout: () => void
   loading: boolean
 }
@@ -46,8 +46,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('user', JSON.stringify(response.user))
   }
 
-  const register = async (name: string, email: string, password: string, role = 'attendee') => {
-    const response = await authAPI.register({ name, email, password, role })
+  const register = async (name: string, email: string, password: string) => {
+    // Only attendees can register - organizers must be created by admin
+    const response = await authAPI.register({ name, email, password })
     setToken(response.token)
     setUser(response.user)
     localStorage.setItem('token', response.token)

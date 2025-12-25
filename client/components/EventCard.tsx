@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { format } from 'date-fns'
 import PulseMeter from './PulseMeter'
+import { getImageUrl } from '@/lib/utils'
 
 interface EventCardProps {
   event: {
@@ -34,9 +35,13 @@ export default function EventCard({ event }: EventCardProps) {
         {event.poster_url && (
           <div className="relative h-48 w-full">
             <img
-              src={event.poster_url}
+              src={getImageUrl(event.poster_url) || ''}
               alt={event.title}
               className="w-full h-full object-cover"
+              onError={(e) => {
+                // Hide image if it fails to load
+                e.currentTarget.style.display = 'none'
+              }}
             />
           </div>
         )}

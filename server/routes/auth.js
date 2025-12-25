@@ -6,12 +6,11 @@ const prisma = require('../config/database');
 
 const router = express.Router();
 
-// Register
+// Register (Only for attendees - organizers must be created by admin)
 router.post('/register', [
   body('name').trim().isLength({ min: 2 }).withMessage('Name must be at least 2 characters'),
   body('email').isEmail().withMessage('Valid email required'),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-  body('role').optional().isIn(['attendee', 'organizer']).withMessage('Invalid role')
+  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -19,7 +18,10 @@ router.post('/register', [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { name, email, password, role = 'attendee' } = req.body;
+    const { name, email, password } = req.body;
+
+    // Only allow attendee registration - organizers must be created by admin
+    const role = 'ATTENDEE';
 
     // Check if user exists
     const existing = await prisma.user.findUnique({
@@ -33,13 +35,13 @@ router.post('/register', [
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
+    // Create user (only as attendee)
     const user = await prisma.user.create({
       data: {
         name,
         email,
         password: hashedPassword,
-        role: role.toUpperCase()
+        role: role
       }
     });
 

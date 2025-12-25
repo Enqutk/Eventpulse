@@ -20,7 +20,7 @@ api.interceptors.request.use((config) => {
 
 // Auth API
 export const authAPI = {
-  register: async (data: { name: string; email: string; password: string; role?: string }) => {
+  register: async (data: { name: string; email: string; password: string }) => {
     const response = await api.post('/auth/register', data)
     return response.data
   },
@@ -109,6 +109,36 @@ export const getEventAnalytics = async (eventId: string) => {
 export const getDashboard = async () => {
   const response = await api.get('/analytics/dashboard')
   return response.data
+}
+
+// Admin API
+export const adminAPI = {
+  getDashboard: async () => {
+    const response = await api.get('/admin/dashboard')
+    return response.data
+  },
+  getUsers: async (filters: { role?: string; search?: string; page?: number; limit?: number } = {}) => {
+    const params = new URLSearchParams()
+    if (filters.role) params.append('role', filters.role)
+    if (filters.search) params.append('search', filters.search)
+    if (filters.page) params.append('page', filters.page.toString())
+    if (filters.limit) params.append('limit', filters.limit.toString())
+    
+    const response = await api.get(`/admin/users?${params.toString()}`)
+    return response.data
+  },
+  createOrganizer: async (data: { name: string; email: string; password: string }) => {
+    const response = await api.post('/admin/organizers', data)
+    return response.data
+  },
+  updateUser: async (id: string, data: { name?: string; email?: string; role?: string; password?: string }) => {
+    const response = await api.put(`/admin/users/${id}`, data)
+    return response.data
+  },
+  deleteUser: async (id: string) => {
+    const response = await api.delete(`/admin/users/${id}`)
+    return response.data
+  },
 }
 
 export default api

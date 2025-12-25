@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchEvent, recordView, toggleLike, checkIn, getInteractionStatus, shareEvent } from '@/lib/api'
+import { fetchEvent, recordView, toggleLike, checkIn, getInteractionStatus, shareEvent, deleteEvent } from '@/lib/api'
 import { format } from 'date-fns'
 import PulseMeter from '@/components/PulseMeter'
 import Navbar from '@/components/Navbar'
+import { getImageUrl } from '@/lib/utils'
 import { useSocket } from '@/hooks/useSocket'
 
 export default function EventDetailPage() {
@@ -122,6 +124,25 @@ export default function EventDetailPage() {
     }
   }
 
+  const handleDelete = async () => {
+    if (!confirm(`Are you sure you want to delete "${event.title}"? This action cannot be undone.`)) {
+      return
+    }
+
+    try {
+      await deleteEvent(eventId)
+      alert('Event deleted successfully!')
+      router.push('/dashboard')
+    } catch (error: any) {
+      alert(error.response?.data?.error || 'Error deleting event')
+    }
+  }
+
+  const canEdit = user && event && (
+    user.role === 'admin' || 
+    (user.role === 'organizer' && event.organizer_id === user.id)
+  )
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -161,9 +182,13 @@ export default function EventDetailPage() {
           {event.poster_url && (
             <div className="relative h-64 md:h-96 w-full">
               <img
-                src={event.poster_url}
+                src={getImageUrl(event.poster_url) || ''}
                 alt={event.title}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  // Hide image if it fails to load
+                  e.currentTarget.style.display = 'none'
+                }}
               />
             </div>
           )}
@@ -224,6 +249,24 @@ export default function EventDetailPage() {
             </div>
 
             <div className="flex flex-wrap gap-3 pt-6 border-t">
+              {canEdit && (
+                <>
+                  <Link
+                    href={`/events/${eventId}/edit`}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700"
+                  >
+                    ✏️ Edit Event
+                  </Link>
+                  <button
+                    onClick={handleDelete}
+                    className="px-6 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700"
+                  >
+                    🗑️ Delete Event
+                  </button>
+                  <div className="w-full border-t my-2"></div>
+                </>
+              )}
+
               <button
                 onClick={handleLike}
                 className={`px-6 py-2 rounded-lg font-medium transition-colors ${

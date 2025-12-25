@@ -2,18 +2,20 @@
 
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { getDashboard } from '@/lib/api'
+import { getDashboard, deleteEvent } from '@/lib/api'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const router = useRouter()
   const [dashboard, setDashboard] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (user && user.role === 'organizer') {
+    if (user && (user.role === 'organizer' || user.role === 'admin')) {
       loadDashboard()
     }
   }, [user])
@@ -29,12 +31,26 @@ export default function DashboardPage() {
     }
   }
 
-  if (!user || user.role !== 'organizer') {
+  const handleDelete = async (eventId: number, eventTitle: string) => {
+    if (!confirm(`Are you sure you want to delete "${eventTitle}"? This action cannot be undone.`)) {
+      return
+    }
+
+    try {
+      await deleteEvent(eventId.toString())
+      alert('Event deleted successfully!')
+      loadDashboard()
+    } catch (error: any) {
+      alert(error.response?.data?.error || 'Error deleting event')
+    }
+  }
+
+  if (!user || (user.role !== 'organizer' && user.role !== 'admin')) {
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="container mx-auto px-4 py-8">
-          <p className="text-center text-gray-500">Access denied. Organizer account required.</p>
+          <p className="text-center text-gray-500">Access denied. Organizer or Admin account required.</p>
         </div>
       </div>
     )
@@ -135,12 +151,26 @@ export default function DashboardPage() {
                           {event.total_views}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <Link
-                            href={`/analytics/${event.id}`}
-                            className="text-primary-600 hover:text-primary-700 text-sm"
-                          >
-                            View Analytics
-                          </Link>
+                          <div className="flex items-center gap-3">
+                            <Link
+                              href={`/analytics/${event.id}`}
+                              className="text-primary-600 hover:text-primary-700 text-sm"
+                            >
+                              Analytics
+                            </Link>
+                            <Link
+                              href={`/events/${event.id}/edit`}
+                              className="text-blue-600 hover:text-blue-700 text-sm"
+                            >
+                              Edit
+                            </Link>
+                            <button
+                              onClick={() => handleDelete(event.id, event.title)}
+                              className="text-red-600 hover:text-red-700 text-sm"
+                            >
+                              Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

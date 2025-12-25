@@ -139,6 +139,7 @@ model PulseHistory {
 enum UserRole {
   ATTENDEE
   ORGANIZER
+  ADMIN
 
   @@map("user_role")
 }

@@ -1,20 +1,22 @@
 const express = require('express');
 const prisma = require('../config/database');
-const { authenticateToken, requireOrganizer } = require('../middleware/auth');
+const { authenticateToken, requireOrganizer, requireAdminOrOrganizer } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Get analytics for an event (Organizer only)
-router.get('/event/:eventId', authenticateToken, requireOrganizer, async (req, res) => {
+// Get analytics for an event (Organizer or Admin only)
+router.get('/event/:eventId', authenticateToken, requireAdminOrOrganizer, async (req, res) => {
   try {
     const { eventId } = req.params;
 
-    // Verify event belongs to organizer
+    // Verify event belongs to organizer (or allow admin to view any event)
+    const whereClause = { id: parseInt(eventId) };
+    if (req.user.role?.toLowerCase() !== 'admin') {
+      whereClause.organizerId = req.user.id;
+    }
+    
     const event = await prisma.event.findFirst({
-      where: {
-        id: parseInt(eventId),
-        organizerId: req.user.id
-      }
+      where: whereClause
     });
 
     if (!event) {
@@ -126,13 +128,17 @@ router.get('/event/:eventId', authenticateToken, requireOrganizer, async (req, r
   }
 });
 
-// Get organizer's dashboard (all events)
-router.get('/dashboard', authenticateToken, requireOrganizer, async (req, res) => {
+// Get organizer's dashboard (all events) - Admin or Organizer
+router.get('/dashboard', authenticateToken, requireAdminOrOrganizer, async (req, res) => {
   try {
+    // Admin can see all events, organizers see only their events
+    const whereClause = {};
+    if (req.user.role?.toLowerCase() !== 'admin') {
+      whereClause.organizerId = req.user.id;
+    }
+    
     const events = await prisma.event.findMany({
-      where: {
-        organizerId: req.user.id
-      },
+      where: whereClause,
       select: {
         id: true,
         title: true,

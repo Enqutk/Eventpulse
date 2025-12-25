@@ -25,5 +25,21 @@ const requireOrganizer = (req, res, next) => {
   next();
 };
 
-module.exports = { authenticateToken, requireOrganizer };
+const requireAdmin = (req, res, next) => {
+  const role = req.user.role?.toLowerCase();
+  if (role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  next();
+};
+
+const requireAdminOrOrganizer = (req, res, next) => {
+  const role = req.user.role?.toLowerCase();
+  if (role !== 'admin' && role !== 'organizer') {
+    return res.status(403).json({ error: 'Admin or Organizer access required' });
+  }
+  next();
+};
+
+module.exports = { authenticateToken, requireOrganizer, requireAdmin, requireAdminOrOrganizer };
 

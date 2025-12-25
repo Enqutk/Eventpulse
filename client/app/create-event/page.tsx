@@ -22,12 +22,12 @@ export default function CreateEventPage() {
   })
   const [poster, setPoster] = useState<File | null>(null)
 
-  if (!user || user.role !== 'organizer') {
+  if (!user || (user.role !== 'organizer' && user.role !== 'admin')) {
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="container mx-auto px-4 py-8">
-          <p className="text-center text-gray-500">Access denied. Organizer account required.</p>
+          <p className="text-center text-gray-500">Access denied. Organizer or Admin account required.</p>
         </div>
       </div>
     )
