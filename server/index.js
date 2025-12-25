@@ -10,6 +10,7 @@ const eventRoutes = require('./routes/events');
 const interactionRoutes = require('./routes/interactions');
 const analyticsRoutes = require('./routes/analytics');
 const adminRoutes = require('./routes/admin');
+const commentRoutes = require('./routes/comments');
 
 const app = express();
 const server = http.createServer(app);
@@ -37,6 +38,7 @@ app.use('/api/events', eventRoutes);
 app.use('/api/interactions', interactionRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api', commentRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -46,11 +48,11 @@ app.get('/api/health', (req, res) => {
 // Socket.io for real-time pulse updates
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
-  
+
   socket.on('subscribe-event', (eventId) => {
     socket.join(`event-${eventId}`);
   });
-  
+
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });
