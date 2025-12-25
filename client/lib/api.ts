@@ -70,6 +70,22 @@ export const deleteEvent = async (id: string) => {
   return response.data
 }
 
+// Comments API
+export const getComments = async (eventId: string) => {
+  const response = await api.get(`/events/${eventId}/comments`)
+  return response.data
+}
+
+export const createComment = async (eventId: string, content: string) => {
+  const response = await api.post(`/events/${eventId}/comments`, { content })
+  return response.data
+}
+
+export const deleteComment = async (commentId: string) => {
+  const response = await api.delete(`/comments/${commentId}`)
+  return response.data
+}
+
 // Interactions API
 export const recordView = async (eventId: string) => {
   const response = await api.post(`/interactions/${eventId}/view`)
