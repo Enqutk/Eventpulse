@@ -292,8 +292,8 @@ export default function Navbar() {
             </form>
           </div>
 
-          {/* Only show navigation menu when search is not focused or empty */}
-          {(!isSearchFocused || !searchQuery) && (
+          {/* Only show navigation menu when search is not focused */}
+          {!isSearchFocused && (
             <div className="px-2 pt-2 pb-3 space-y-1 bg-white">
             {user ? (
               <>
