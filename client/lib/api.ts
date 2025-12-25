@@ -36,6 +36,7 @@ export const fetchEvents = async (filters: any = {}) => {
   if (filters.sort) params.append('sort', filters.sort)
   if (filters.status) params.append('status', filters.status)
   if (filters.category) params.append('category', filters.category)
+  if (filters.search) params.append('search', filters.search)
   
   const response = await api.get(`/events?${params.toString()}`)
   return response.data

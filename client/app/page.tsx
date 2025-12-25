@@ -6,16 +6,25 @@ import EventCard from '@/components/EventCard'
 import EventFilters from '@/components/EventFilters'
 import Navbar from '@/components/Navbar'
 import { fetchEvents } from '@/lib/api'
+import { useSearchParams } from 'next/navigation'
 
 export default function Home() {
   const { user } = useAuth()
+  const searchParams = useSearchParams()
   const [events, setEvents] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({
     sort: 'trending',
     status: '',
-    category: ''
+    category: '',
+    search: ''
   })
+
+  useEffect(() => {
+    // Get search query from URL
+    const searchQuery = searchParams.get('search') || ''
+    setFilters(prev => ({ ...prev, search: searchQuery }))
+  }, [searchParams])
 
   useEffect(() => {
     loadEvents()

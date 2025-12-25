@@ -39,12 +39,13 @@ router.get('/', [
   query('status').optional().isIn(['upcoming', 'live', 'ended']),
   query('category').optional().isString(),
   query('sort').optional().isIn(['trending', 'upcoming', 'nearby']),
+  query('search').optional().isString(),
   query('lat').optional().isFloat(),
   query('lng').optional().isFloat(),
   query('limit').optional().isInt({ min: 1, max: 100 })
 ], async (req, res) => {
   try {
-    const { status, category, sort = 'trending', lat, lng, limit = 20 } = req.query;
+    const { status, category, sort = 'trending', search, lat, lng, limit = 20 } = req.query;
 
     // Update event statuses before querying
     await PulseEngine.batchUpdateEventStatuses();
@@ -56,6 +57,15 @@ router.get('/', [
     }
     if (category) {
       where.category = category;
+    }
+    if (search) {
+      // MySQL doesn't support case-insensitive mode, so we'll use contains
+      // For case-insensitive search in MySQL, we can use raw query or handle it differently
+      where.OR = [
+        { title: { contains: search } },
+        { description: { contains: search } },
+        { location: { contains: search } }
+      ];
     }
 
     // Build orderBy clause
