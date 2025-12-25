@@ -145,10 +145,15 @@ export default function EventDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
         <Navbar />
-        <div className="flex justify-center items-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        <div className="flex justify-center items-center py-20">
+          <div className="relative">
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-primary-200 border-t-primary-600"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-8 h-8 bg-primary-600 rounded-full animate-pulse"></div>
+            </div>
+          </div>
         </div>
       </div>
     )
@@ -156,7 +161,7 @@ export default function EventDetailPage() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
         <Navbar />
         <div className="container mx-auto px-4 py-8">
           <p className="text-center text-gray-500">Event not found</p>
@@ -166,139 +171,295 @@ export default function EventDetailPage() {
   }
 
   const canCheckIn = event.status === 'live' && !interactionStatus.checkedIn
+  const statusColors: Record<string, string> = {
+    upcoming: 'bg-blue-500',
+    live: 'bg-green-500 animate-pulse',
+    ended: 'bg-gray-500'
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
       <Navbar />
-      <div className="container mx-auto px-4 py-8">
+      
+      {/* Back Button */}
+      <div className="container mx-auto px-4 pt-6">
         <button
           onClick={() => router.back()}
-          className="mb-4 text-primary-600 hover:text-primary-700"
+          className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors mb-4"
         >
-          ← Back
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Events
         </button>
+      </div>
 
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
-          {event.poster_url && (
-            <div className="relative h-64 md:h-96 w-full">
+      <div className="container mx-auto px-4 pb-8">
+        <div className="max-w-5xl mx-auto">
+          {/* Hero Image Section */}
+          <div className="relative w-full h-[400px] md:h-[500px] lg:h-[600px] rounded-2xl overflow-hidden shadow-2xl mb-6">
+            {event.poster_url ? (
               <img
                 src={getImageUrl(event.poster_url) || ''}
                 alt={event.title}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  // Hide image if it fails to load
                   e.currentTarget.style.display = 'none'
                 }}
               />
-            </div>
-          )}
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-8xl mb-4">📅</div>
+                  <p className="text-gray-600 text-xl font-medium">{event.title}</p>
+                </div>
+              </div>
+            )}
 
-          <div className="p-6 md:p-8">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                  {event.title}
-                </h1>
-                <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                  event.status === 'live' ? 'bg-green-100 text-green-800' :
-                  event.status === 'upcoming' ? 'bg-blue-100 text-blue-800' :
-                  'bg-gray-100 text-gray-800'
-                }`}>
-                  {event.status}
+            {/* Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+
+            {/* Status Badge - Top Right */}
+            <div className="absolute top-4 right-4">
+              <span className={`px-4 py-2 rounded-full text-sm font-bold text-white shadow-lg ${statusColors[event.status]}`}>
+                {event.status === 'live' && '🔴 '}
+                {event.status.toUpperCase()}
+              </span>
+            </div>
+
+            {/* Pulse Score Badge - Top Left */}
+            <div className="absolute top-4 left-4">
+              <div className="bg-black/70 backdrop-blur-sm px-4 py-2 rounded-full">
+                <span className="text-white text-sm font-bold flex items-center gap-2">
+                  <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                  Pulse: {pulseScore}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <p className="text-gray-600 mb-4">{event.description}</p>
+            {/* Event Title Overlay - Bottom */}
+            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 drop-shadow-lg">
+                {event.title}
+              </h1>
+              {event.organizer_name && (
+                <div className="flex items-center gap-3 text-white/90">
+                  <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold">
+                    {event.organizer_name.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="font-medium">{event.organizer_name}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Main Content Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Left Column - Event Details */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Engagement Actions Bar */}
+              <div className="bg-white rounded-2xl shadow-lg p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-4">
+                    <button
+                      onClick={handleLike}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold transition-all ${
+                        interactionStatus.liked
+                          ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                    >
+                      <svg 
+                        className={`w-6 h-6 ${interactionStatus.liked ? 'fill-current' : ''}`}
+                        fill={interactionStatus.liked ? 'currentColor' : 'none'}
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                      </svg>
+                      <span>{interactionStatus.liked ? 'Liked' : 'Like'}</span>
+                      <span className="text-sm">({event.total_likes})</span>
+                    </button>
+
+                    <button
+                      onClick={() => handleShare('copy')}
+                      className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all"
+                    >
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                      </svg>
+                      <span>Share</span>
+                    </button>
+
+                    {canCheckIn && (
+                      <button
+                        onClick={handleCheckIn}
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-all"
+                      >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Check In</span>
+                      </button>
+                    )}
+
+                    {interactionStatus.checkedIn && (
+                      <span className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 rounded-xl font-semibold">
+                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        Checked In
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Event Details Card */}
+              <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">Event Details</h2>
                 
-                <div className="space-y-2 text-gray-700">
-                  <p><strong>Date & Time:</strong> {format(new Date(event.event_date), 'MMMM dd, yyyy h:mm a')}</p>
-                  <p><strong>Location:</strong> {event.location}</p>
+                {event.description && (
+                  <p className="text-gray-700 text-lg leading-relaxed mb-6">
+                    {event.description}
+                  </p>
+                )}
+
+                <div className="space-y-4">
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500 font-medium">Date & Time</p>
+                      <p className="text-gray-900 font-semibold">{format(new Date(event.event_date), 'EEEE, MMMM dd, yyyy')}</p>
+                      <p className="text-gray-600">{format(new Date(event.event_date), 'h:mm a')}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500 font-medium">Location</p>
+                      <p className="text-gray-900 font-semibold">{event.location}</p>
+                    </div>
+                  </div>
+
                   {event.category && (
-                    <p><strong>Category:</strong> {event.category}</p>
-                  )}
-                  {event.organizer_name && (
-                    <p><strong>Organizer:</strong> {event.organizer_name}</p>
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
+                        <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-500 font-medium">Category</p>
+                        <span className="inline-block px-3 py-1 bg-gray-100 text-gray-700 rounded-full font-semibold mt-1">
+                          {event.category}
+                        </span>
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>
 
-              <div>
-                <PulseMeter score={pulseScore} />
-                <div className="mt-4 grid grid-cols-2 gap-4">
-                  <div className="text-center p-3 bg-gray-50 rounded">
-                    <p className="text-2xl font-bold text-gray-900">{event.total_views}</p>
-                    <p className="text-sm text-gray-600">Views</p>
-                  </div>
-                  <div className="text-center p-3 bg-gray-50 rounded">
-                    <p className="text-2xl font-bold text-gray-900">{event.total_likes}</p>
-                    <p className="text-sm text-gray-600">Likes</p>
-                  </div>
-                  <div className="text-center p-3 bg-gray-50 rounded">
-                    <p className="text-2xl font-bold text-gray-900">{event.total_shares}</p>
-                    <p className="text-sm text-gray-600">Shares</p>
-                  </div>
-                  <div className="text-center p-3 bg-gray-50 rounded">
-                    <p className="text-2xl font-bold text-gray-900">{event.total_checkins}</p>
-                    <p className="text-sm text-gray-600">Check-ins</p>
+              {/* Edit/Delete Actions */}
+              {canEdit && (
+                <div className="bg-white rounded-2xl shadow-lg p-6">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4">Event Management</h3>
+                  <div className="flex flex-wrap gap-3">
+                    <Link
+                      href={`/events/${eventId}/edit`}
+                      className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-all"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      Edit Event
+                    </Link>
+                    <button
+                      onClick={handleDelete}
+                      className="flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-all"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                      Delete Event
+                    </button>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-6 border-t">
-              {canEdit && (
-                <>
-                  <Link
-                    href={`/events/${eventId}/edit`}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700"
-                  >
-                    ✏️ Edit Event
-                  </Link>
-                  <button
-                    onClick={handleDelete}
-                    className="px-6 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700"
-                  >
-                    🗑️ Delete Event
-                  </button>
-                  <div className="w-full border-t my-2"></div>
-                </>
-              )}
+            {/* Right Column - Stats & Pulse */}
+            <div className="space-y-6">
+              {/* Pulse Meter Card */}
+              <div className="bg-white rounded-2xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-900 mb-4">Pulse Score</h3>
+                <PulseMeter score={pulseScore} />
+              </div>
 
-              <button
-                onClick={handleLike}
-                className={`px-6 py-2 rounded-lg font-medium transition-colors ${
-                  interactionStatus.liked
-                    ? 'bg-red-500 text-white hover:bg-red-600'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
-              >
-                {interactionStatus.liked ? '❤️ Liked' : '🤍 Like'}
-              </button>
+              {/* Engagement Stats Card */}
+              <div className="bg-white rounded-2xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-900 mb-4">Engagement</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                        <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      </div>
+                      <span className="font-medium text-gray-700">Views</span>
+                    </div>
+                    <span className="text-2xl font-bold text-gray-900">{event.total_views}</span>
+                  </div>
 
-              {canCheckIn && (
-                <button
-                  onClick={handleCheckIn}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700"
-                >
-                  ✅ Check In
-                </button>
-              )}
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                        <svg className="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                      </div>
+                      <span className="font-medium text-gray-700">Likes</span>
+                    </div>
+                    <span className="text-2xl font-bold text-gray-900">{event.total_likes}</span>
+                  </div>
 
-              {interactionStatus.checkedIn && (
-                <span className="px-6 py-2 bg-green-100 text-green-800 rounded-lg font-medium">
-                  ✓ Checked In
-                </span>
-              )}
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                        <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                      </div>
+                      <span className="font-medium text-gray-700">Shares</span>
+                    </div>
+                    <span className="text-2xl font-bold text-gray-900">{event.total_shares}</span>
+                  </div>
 
-              <button
-                onClick={() => handleShare('copy')}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700"
-              >
-                🔗 Share
-              </button>
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                        <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <span className="font-medium text-gray-700">Check-ins</span>
+                    </div>
+                    <span className="text-2xl font-bold text-gray-900">{event.total_checkins}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -306,4 +467,3 @@ export default function EventDetailPage() {
     </div>
   )
 }
-
