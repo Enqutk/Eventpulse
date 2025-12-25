@@ -16,6 +16,7 @@ interface EventCardProps {
     event_date: string
     location: string
     poster_url?: string
+    ticket_url?: string
     pulse_score: number
     status: 'upcoming' | 'live' | 'ended'
     total_views: number
@@ -87,11 +88,19 @@ export default function EventCard({ event }: EventCardProps) {
           )}
 
           {/* Status Badge - Top Right */}
-          <div className="absolute top-3 right-3">
+          <div className="absolute top-3 right-3 flex flex-col gap-2 items-end">
             <span className={`px-3 py-1 rounded-full text-xs font-bold text-white shadow-lg ${statusColors[event.status]}`}>
               {event.status === 'live' && '🔴 '}
               {event.status.toUpperCase()}
             </span>
+            {event.ticket_url && (
+              <span className="px-3 py-1 rounded-full text-xs font-bold text-white shadow-lg bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center gap-1">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                </svg>
+                TICKETS
+              </span>
+            )}
           </div>
 
           {/* Pulse Score Badge - Top Left */}

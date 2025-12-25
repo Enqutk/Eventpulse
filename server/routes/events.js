@@ -11,7 +11,8 @@ const router = express.Router();
 // Configure multer for file uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/posters/');
+    const uploadPath = path.join(__dirname, '../../uploads/posters/');
+    cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -106,6 +107,7 @@ router.get('/', [
       status: event.status.toLowerCase(),
       event_date: event.eventDate,
       poster_url: event.posterUrl,
+      ticket_url: event.ticketUrl,
       pulse_score: event.pulseScore,
       total_views: event.totalViews,
       total_likes: event.totalLikes,
@@ -155,6 +157,7 @@ router.get('/:id', async (req, res) => {
       status: event.status.toLowerCase(),
       event_date: event.eventDate,
       poster_url: event.posterUrl,
+      ticket_url: event.ticketUrl,
       pulse_score: event.pulseScore,
       total_views: event.totalViews,
       total_likes: event.totalLikes,
@@ -179,7 +182,8 @@ router.post('/', authenticateToken, requireAdminOrOrganizer, upload.single('post
   body('event_date').isISO8601().withMessage('Valid event date required'),
   body('location').trim().isLength({ min: 3 }).withMessage('Location required'),
   body('latitude').optional().isFloat(),
-  body('longitude').optional().isFloat()
+  body('longitude').optional().isFloat(),
+  body('ticket_url').optional().isURL().withMessage('Ticket URL must be a valid URL')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -194,7 +198,8 @@ router.post('/', authenticateToken, requireAdminOrOrganizer, upload.single('post
       event_date,
       location,
       latitude,
-      longitude
+      longitude,
+      ticket_url
     } = req.body;
 
     const posterUrl = req.file ? `/uploads/posters/${req.file.filename}` : null;
@@ -209,7 +214,8 @@ router.post('/', authenticateToken, requireAdminOrOrganizer, upload.single('post
         location,
         latitude: latitude ? parseFloat(latitude) : null,
         longitude: longitude ? parseFloat(longitude) : null,
-        posterUrl: posterUrl
+        posterUrl: posterUrl,
+        ticketUrl: ticket_url || null
       }
     });
 
@@ -252,7 +258,8 @@ router.put('/:id', authenticateToken, requireAdminOrOrganizer, upload.single('po
   body('description').optional().isString(),
   body('category').optional().isString(),
   body('event_date').optional().isISO8601(),
-  body('location').optional().trim().isLength({ min: 3 })
+  body('location').optional().trim().isLength({ min: 3 }),
+  body('ticket_url').optional().isURL().withMessage('Ticket URL must be a valid URL')
 ], async (req, res) => {
   try {
     const { id } = req.params;
@@ -286,6 +293,10 @@ router.put('/:id', authenticateToken, requireAdminOrOrganizer, upload.single('po
 
     if (req.body.event_date) {
       updateData.eventDate = new Date(req.body.event_date);
+    }
+
+    if (req.body.ticket_url !== undefined) {
+      updateData.ticketUrl = req.body.ticket_url || null;
     }
 
     if (req.file) {

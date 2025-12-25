@@ -22,7 +22,8 @@ export default function EditEventPage() {
     event_date: '',
     location: '',
     latitude: '',
-    longitude: ''
+    longitude: '',
+    ticket_url: ''
   })
   const [poster, setPoster] = useState<File | null>(null)
   const [existingPoster, setExistingPoster] = useState<string | null>(null)
@@ -60,7 +61,8 @@ export default function EditEventPage() {
         event_date: formattedDate,
         location: event.location || '',
         latitude: event.latitude ? event.latitude.toString() : '',
-        longitude: event.longitude ? event.longitude.toString() : ''
+        longitude: event.longitude ? event.longitude.toString() : '',
+        ticket_url: event.ticket_url || ''
       })
       setExistingPoster(event.poster_url || null)
     } catch (error: any) {
@@ -279,6 +281,23 @@ export default function EditEventPage() {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             />
             <p className="text-xs text-gray-500 mt-1">Leave empty to keep current poster</p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Ticket URL (optional)
+            </label>
+            <input
+              type="url"
+              name="ticket_url"
+              value={formData.ticket_url}
+              onChange={handleChange}
+              placeholder="https://example.com/tickets"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Add a link where users can get tickets for this event
+            </p>
           </div>
 
           <div className="flex gap-3">

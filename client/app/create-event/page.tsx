@@ -18,7 +18,8 @@ export default function CreateEventPage() {
     event_date: '',
     location: '',
     latitude: '',
-    longitude: ''
+    longitude: '',
+    ticket_url: ''
   })
   const [poster, setPoster] = useState<File | null>(null)
 
@@ -197,6 +198,23 @@ export default function CreateEventPage() {
               onChange={handleFileChange}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Ticket URL (optional)
+            </label>
+            <input
+              type="url"
+              name="ticket_url"
+              value={formData.ticket_url}
+              onChange={handleChange}
+              placeholder="https://example.com/tickets"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Add a link where users can get tickets for this event
+            </p>
           </div>
 
           <button

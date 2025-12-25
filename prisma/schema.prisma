@@ -41,6 +41,7 @@ model Event {
   latitude      Decimal?     @db.Decimal(10, 8)
   longitude     Decimal?     @db.Decimal(11, 8)
   posterUrl     String?      @map("poster_url") @db.VarChar(500)
+  ticketUrl     String?      @map("ticket_url") @db.VarChar(500)
   status        EventStatus  @default(UPCOMING)
   pulseScore    Int          @default(0) @map("pulse_score")
   totalViews    Int          @default(0) @map("total_views")

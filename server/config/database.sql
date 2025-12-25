@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS events (
   latitude DECIMAL(10, 8),
   longitude DECIMAL(11, 8),
   poster_url VARCHAR(500),
+  ticket_url VARCHAR(500),
   status ENUM('upcoming', 'live', 'ended') DEFAULT 'upcoming',
   pulse_score INT DEFAULT 0,
   total_views INT DEFAULT 0,
