@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchEvent, recordView, toggleLike, checkIn, getInteractionStatus, shareEvent, deleteEvent } from '@/lib/api'
+import { fetchEvent, recordView, toggleLike, checkIn, getInteractionStatus, shareEvent, deleteEvent, getComments, createComment, deleteComment } from '@/lib/api'
 import { format } from 'date-fns'
 import PulseMeter from '@/components/PulseMeter'
 import Navbar from '@/components/Navbar'
@@ -20,11 +20,16 @@ export default function EventDetailPage() {
   const [loading, setLoading] = useState(true)
   const [interactionStatus, setInteractionStatus] = useState({ liked: false, checkedIn: false })
   const [pulseScore, setPulseScore] = useState(0)
+  const [comments, setComments] = useState<any[]>([])
+  const [commentContent, setCommentContent] = useState('')
+  const [loadingComments, setLoadingComments] = useState(false)
+  const [submittingComment, setSubmittingComment] = useState(false)
 
   const socket = useSocket()
 
   useEffect(() => {
     loadEvent()
+    loadComments()
     if (user) {
       loadInteractionStatus()
     }
@@ -71,6 +76,53 @@ export default function EventDetailPage() {
       setInteractionStatus(status)
     } catch (error) {
       console.error('Error loading interaction status:', error)
+    }
+  }
+
+  const loadComments = async () => {
+    try {
+      setLoadingComments(true)
+      const data = await getComments(eventId)
+      setComments(data.comments || [])
+    } catch (error) {
+      console.error('Error loading comments:', error)
+    } finally {
+      setLoadingComments(false)
+    }
+  }
+
+  const handleSubmitComment = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!user) {
+      router.push('/login')
+      return
+    }
+    if (!commentContent.trim()) return
+
+    try {
+      setSubmittingComment(true)
+      const data = await createComment(eventId, commentContent.trim())
+      setComments([data.comment, ...comments])
+      setCommentContent('')
+    } catch (error) {
+      console.error('Error submitting comment:', error)
+      alert('Error posting comment. Please try again.')
+    } finally {
+      setSubmittingComment(false)
+    }
+  }
+
+  const handleDeleteComment = async (commentId: number) => {
+    if (!confirm('Are you sure you want to delete this comment?')) {
+      return
+    }
+
+    try {
+      await deleteComment(commentId.toString())
+      setComments(comments.filter(c => c.id !== commentId))
+    } catch (error: any) {
+      console.error('Error deleting comment:', error)
+      alert(error.response?.data?.error || 'Error deleting comment')
     }
   }
 
@@ -396,6 +448,107 @@ export default function EventDetailPage() {
                   </div>
                 </div>
               )}
+
+              {/* Comments Section */}
+              <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">Comments ({comments.length})</h2>
+
+                {/* Comment Form */}
+                {user ? (
+                  <form onSubmit={handleSubmitComment} className="mb-6">
+                    <div className="flex gap-3">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold">
+                          {user.name.charAt(0).toUpperCase()}
+                        </div>
+                      </div>
+                      <div className="flex-1">
+                        <textarea
+                          value={commentContent}
+                          onChange={(e) => setCommentContent(e.target.value)}
+                          placeholder="Write a comment..."
+                          rows={3}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 resize-none"
+                          maxLength={1000}
+                        />
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-sm text-gray-500">{commentContent.length}/1000</span>
+                          <button
+                            type="submit"
+                            disabled={!commentContent.trim() || submittingComment}
+                            className="px-6 py-2 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {submittingComment ? 'Posting...' : 'Post Comment'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="mb-6 p-4 bg-gray-50 rounded-xl text-center">
+                    <p className="text-gray-600 mb-3">Please log in to leave a comment</p>
+                    <Link
+                      href="/login"
+                      className="inline-block px-6 py-2 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all"
+                    >
+                      Login
+                    </Link>
+                  </div>
+                )}
+
+                {/* Comments List */}
+                {loadingComments ? (
+                  <div className="flex justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+                  </div>
+                ) : comments.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <p>No comments yet. Be the first to comment!</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {comments.map((comment) => {
+                      const canDelete = user && (
+                        user.id === comment.user_id ||
+                        user.role === 'admin' ||
+                        (user.role === 'organizer' && event?.organizer_id === user.id)
+                      )
+                      
+                      return (
+                        <div key={comment.id} className="flex gap-3 p-4 bg-gray-50 rounded-xl">
+                          <div className="flex-shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold">
+                              {comment.user.name.charAt(0).toUpperCase()}
+                            </div>
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-start justify-between mb-1">
+                              <div>
+                                <p className="font-semibold text-gray-900">{comment.user.name}</p>
+                                <p className="text-sm text-gray-500">
+                                  {format(new Date(comment.created_at), 'MMM dd, yyyy h:mm a')}
+                                </p>
+                              </div>
+                              {canDelete && (
+                                <button
+                                  onClick={() => handleDeleteComment(comment.id)}
+                                  className="text-red-600 hover:text-red-700 transition-colors"
+                                  title="Delete comment"
+                                >
+                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                  </svg>
+                                </button>
+                              )}
+                            </div>
+                            <p className="text-gray-700 whitespace-pre-wrap">{comment.content}</p>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Right Column - Stats & Pulse */}
