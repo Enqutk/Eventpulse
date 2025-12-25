@@ -36,19 +36,16 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
       <Navbar />
-      <main className="container mx-auto px-4 py-6 md:py-8">
-        {/* Hero Section */}
-        <div className="text-center mb-8 md:mb-12">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-3 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent">
+      <main className="container mx-auto px-2 sm:px-4 py-4 md:py-6">
+        {/* Minimal Header */}
+        <div className="mb-3 px-2">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">
             Discover Events
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Find trending events happening near you • Real-time pulse scores • Live engagement tracking
-          </p>
         </div>
 
-        {/* Sticky Filters - Instagram Style */}
-        <div className="sticky top-16 z-40 mb-6 bg-white/80 backdrop-blur-md rounded-2xl shadow-lg border border-gray-100 p-4 md:p-6">
+        {/* Ultra Minimal Sticky Filters */}
+        <div className="sticky top-16 z-30 mb-4 bg-white/95 backdrop-blur-md py-2.5 border-b border-gray-200">
           <EventFilters filters={filters} onFilterChange={setFilters} />
         </div>
 
@@ -70,7 +67,7 @@ export default function Home() {
           </div>
         ) : (
           /* Pinterest/Instagram Style Masonry Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 lg:gap-6">
             {events.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}

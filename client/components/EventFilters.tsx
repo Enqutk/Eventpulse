@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 interface EventFiltersProps {
   filters: {
     sort: string
@@ -10,56 +12,93 @@ interface EventFiltersProps {
 }
 
 export default function EventFilters({ filters, onFilterChange }: EventFiltersProps) {
+  const [isExpanded, setIsExpanded] = useState(false)
+
   const handleChange = (key: string, value: string) => {
     onFilterChange({ ...filters, [key]: value })
   }
 
+  const sortOptions = [
+    { value: 'trending', label: '🔥 Trending' },
+    { value: 'upcoming', label: '📅 Upcoming' },
+    { value: 'nearby', label: '📍 Nearby' }
+  ]
+
+  const statusOptions = [
+    { value: '', label: 'All' },
+    { value: 'upcoming', label: 'Upcoming' },
+    { value: 'live', label: 'Live' },
+    { value: 'ended', label: 'Ended' }
+  ]
+
+  const categoryOptions = [
+    { value: '', label: 'All' },
+    { value: 'Technology', label: 'Tech' },
+    { value: 'Music', label: 'Music' },
+    { value: 'Sports', label: 'Sports' },
+    { value: 'Education', label: 'Edu' },
+    { value: 'Business', label: 'Biz' },
+    { value: 'Arts', label: 'Arts' },
+    { value: 'Social', label: 'Social' },
+    { value: 'Other', label: 'Other' }
+  ]
+
+  const activeFiltersCount = [filters.status, filters.category].filter(Boolean).length
+
   return (
-    <div className="flex flex-wrap items-center gap-3 md:gap-4">
-      {/* Sort By */}
-      <div className="flex-1 min-w-[140px]">
-        <select
-          value={filters.sort}
-          onChange={(e) => handleChange('sort', e.target.value)}
-          className="w-full px-4 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all appearance-none cursor-pointer hover:border-gray-300"
-        >
-          <option value="trending">🔥 Trending</option>
-          <option value="upcoming">📅 Upcoming</option>
-          <option value="nearby">📍 Nearby</option>
-        </select>
-      </div>
+    <div className="w-full">
+      {/* Compact Filter Bar - TikTok Style */}
+      <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-2 -mx-1 px-1">
+        {/* Sort - Always Visible */}
+        {sortOptions.map((option) => (
+          <button
+            key={option.value}
+            onClick={() => handleChange('sort', option.value)}
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+              filters.sort === option.value
+                ? 'bg-black text-white shadow-md'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
 
-      {/* Status Filter */}
-      <div className="flex-1 min-w-[140px]">
-        <select
-          value={filters.status}
-          onChange={(e) => handleChange('status', e.target.value)}
-          className="w-full px-4 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all appearance-none cursor-pointer hover:border-gray-300"
-        >
-          <option value="">All Status</option>
-          <option value="upcoming">⏰ Upcoming</option>
-          <option value="live">🔴 Live</option>
-          <option value="ended">✅ Ended</option>
-        </select>
-      </div>
+        {/* Divider */}
+        <div className="h-6 w-px bg-gray-300 flex-shrink-0"></div>
 
-      {/* Category Filter */}
-      <div className="flex-1 min-w-[140px]">
-        <select
-          value={filters.category}
-          onChange={(e) => handleChange('category', e.target.value)}
-          className="w-full px-4 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all appearance-none cursor-pointer hover:border-gray-300"
-        >
-          <option value="">All Categories</option>
-          <option value="Technology">💻 Technology</option>
-          <option value="Music">🎵 Music</option>
-          <option value="Sports">⚽ Sports</option>
-          <option value="Education">📚 Education</option>
-          <option value="Business">💼 Business</option>
-          <option value="Arts">🎨 Arts</option>
-          <option value="Social">👥 Social</option>
-          <option value="Other">✨ Other</option>
-        </select>
+        {/* Status - Compact */}
+        {statusOptions.map((option) => (
+          <button
+            key={option.value}
+            onClick={() => handleChange('status', option.value)}
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+              filters.status === option.value
+                ? 'bg-black text-white shadow-md'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+
+        {/* Divider */}
+        <div className="h-6 w-px bg-gray-300 flex-shrink-0"></div>
+
+        {/* Category - Compact */}
+        {categoryOptions.map((option) => (
+          <button
+            key={option.value}
+            onClick={() => handleChange('category', option.value)}
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+              filters.category === option.value
+                ? 'bg-black text-white shadow-md'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
     </div>
   )
