@@ -19,7 +19,14 @@ try {
 
   // Step 3: Generate Prisma Client
   console.log('\n3️⃣  Generating Prisma Client...');
-  execSync('npx prisma generate', { stdio: 'inherit' });
+  try {
+    execSync('npx prisma generate', { stdio: 'inherit' });
+  } catch (error) {
+    console.error('\n⚠️  Warning: Prisma generate failed. This usually happens when the server is still running.');
+    console.log('💡 Solution: Stop your server (Ctrl+C) and run: npx prisma generate');
+    console.log('   Then run: npm run seed');
+    throw error;
+  }
 
   // Step 4: Run seed script
   console.log('\n4️⃣  Seeding database (creating admin account)...');
