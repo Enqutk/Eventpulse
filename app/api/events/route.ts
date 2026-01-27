@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
       organizer_name: event.organizer.name,
       event_date: event.eventDate,
       poster_url: event.posterUrl,
+      price: event.price.toNumber(),
       pulse_score: event.pulseScore,
       total_views: event.totalViews,
       total_likes: event.totalLikes,
@@ -125,6 +126,7 @@ export async function POST(req: NextRequest) {
     const latitude = formData.get('latitude') as string;
     const longitude = formData.get('longitude') as string;
     const ticket_url = formData.get('ticket_url') as string;
+    const price = formData.get('price') as string;
     const file = formData.get('poster') as File | null;
 
     if (!title || !event_date || !location) {
@@ -154,6 +156,7 @@ export async function POST(req: NextRequest) {
         location,
         latitude: latitude ? parseFloat(latitude) : null,
         longitude: longitude ? parseFloat(longitude) : null,
+        price: price ? parseFloat(price) : 0,
         posterUrl: posterUrl,
         ticketUrl: ticket_url || null
       }
@@ -172,6 +175,7 @@ export async function POST(req: NextRequest) {
       status: updatedEvent.status.toLowerCase(),
       event_date: updatedEvent.eventDate,
       poster_url: updatedEvent.posterUrl,
+      price: updatedEvent.price.toNumber(),
       pulse_score: updatedEvent.pulseScore,
       total_views: updatedEvent.totalViews,
       total_likes: updatedEvent.totalLikes,
