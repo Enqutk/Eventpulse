@@ -13,6 +13,10 @@
     "@prisma/client": "^5.7.1",
     "@types/react": "^18.2.37",
     "@types/react-dom": "^18.2.15",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^20.9.0",
     "axios": "^1.6.2",
     "bcryptjs": "^3.0.3",
     "date-fns": "^2.30.0",
@@ -28,10 +32,6 @@
     "typescript": "^5.2.2"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^2.4.6",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/multer": "^2.0.0",
-    "@types/node": "^20.9.0",
     "eslint": "^8.53.0",
     "eslint-config-next": "^14.0.0",
     "prisma": "^5.7.1"
