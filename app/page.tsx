@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import EventCard from '@/components/EventCard'
 import EventFilters from '@/components/EventFilters'
@@ -9,7 +9,7 @@ import { fetchEvents } from '@/lib/api'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 
-export default function Home() {
+function HomeInner() {
   const { user } = useAuth()
   const searchParams = useSearchParams()
   const [events, setEvents] = useState<any[]>([])
@@ -146,5 +146,14 @@ export default function Home() {
         </div>
       </footer>
     </div>
+  )
+}
+
+export default function Home() {
+  // Wrap useSearchParams usage in a Suspense boundary as required by Next.js
+  return (
+    <Suspense fallback={<div className="min-h-screen"><Navbar /></div>}>
+      <HomeInner />
+    </Suspense>
   )
 }
