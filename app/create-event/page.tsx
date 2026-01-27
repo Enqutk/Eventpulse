@@ -19,7 +19,8 @@ export default function CreateEventPage() {
     location: '',
     latitude: '',
     longitude: '',
-    ticket_url: ''
+    ticket_url: '',
+    price: ''
   })
   const [poster, setPoster] = useState<File | null>(null)
 
@@ -195,6 +196,33 @@ export default function CreateEventPage() {
             </div>
 
             <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-300 ml-1">Ticket Price (ETB)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                name="price"
+                value={formData.price}
+                onChange={handleChange}
+                className="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-medium"
+                placeholder="e.g., 500.00 (Leave empty for free events)"
+              />
+              <p className="text-xs text-gray-500 ml-1">Base price for Regular tickets. VIP and VVIP will be calculated automatically.</p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-300 ml-1">Ticket URL (optional)</label>
+              <input
+                type="url"
+                name="ticket_url"
+                value={formData.ticket_url}
+                onChange={handleChange}
+                className="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-medium"
+                placeholder="https://tickets.example.com/event"
+              />
+            </div>
+
+            <div className="space-y-2">
               <label className="text-sm font-medium text-gray-300 ml-1">Event Poster</label>
               <div className="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl flex items-center gap-4 group hover:bg-white/10 transition-colors cursor-pointer relative">
                 <input
@@ -208,19 +236,6 @@ export default function CreateEventPage() {
                 </div>
                 <span className="text-gray-400 group-hover:text-white transition-colors">{poster ? poster.name : 'Click to upload poster image'}</span>
               </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300 ml-1">Ticket URL (optional)</label>
-              <input
-                type="url"
-                name="ticket_url"
-                value={formData.ticket_url}
-                onChange={handleChange}
-                className="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all font-medium"
-                placeholder="https://example.com/tickets"
-              />
-              <p className="text-xs text-gray-500 ml-1">External link if not using internal ticketing</p>
             </div>
 
             <button
