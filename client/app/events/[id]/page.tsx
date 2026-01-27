@@ -479,7 +479,7 @@ export default function EventDetailPage() {
                     <div className="flex gap-3">
                       <div className="flex-shrink-0">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold">
-                          {user.name.charAt(0).toUpperCase()}
+                          {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                         </div>
                       </div>
                       <div className="flex-1">
@@ -538,7 +538,7 @@ export default function EventDetailPage() {
                         <div key={comment.id} className="flex gap-3 p-4 bg-gray-50 rounded-xl">
                           <div className="flex-shrink-0">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold">
-                              {comment.user.name.charAt(0).toUpperCase()}
+                              {comment.user?.name?.charAt(0)?.toUpperCase() || 'U'}
                             </div>
                           </div>
                           <div className="flex-1">

@@ -5,7 +5,7 @@ const socketIo = require('socket.io');
 const path = require('path');
 require('dotenv').config();
 
-const db = require('./config/database');
+const db = require('./config/database');``
 const authRoutes = require('./routes/auth');
 const eventRoutes = require('./routes/events');
 const interactionRoutes = require('./routes/interactions');

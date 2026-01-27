@@ -148,6 +148,10 @@ export const adminAPI = {
     const response = await api.post('/admin/organizers', data)
     return response.data
   },
+  createAdmin: async (data: { name: string; email: string; password: string }) => {
+    const response = await api.post('/admin/admins', data)
+    return response.data
+  },
   updateUser: async (id: string, data: { name?: string; email?: string; role?: string; password?: string }) => {
     const response = await api.put(`/admin/users/${id}`, data)
     return response.data

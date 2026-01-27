@@ -22,7 +22,8 @@ export default function AdminUsersPage() {
   const [createForm, setCreateForm] = useState({
     name: '',
     email: '',
-    password: ''
+    password: '',
+    role: 'organizer' // 'organizer' or 'admin'
   })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -46,19 +47,24 @@ export default function AdminUsersPage() {
     }
   }
 
-  const handleCreateOrganizer = async (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setSuccess('')
 
     try {
-      await adminAPI.createOrganizer(createForm)
-      setSuccess('Organizer created successfully!')
+      if (createForm.role === 'admin') {
+        await adminAPI.createAdmin(createForm)
+        setSuccess('Admin created successfully!')
+      } else {
+        await adminAPI.createOrganizer(createForm)
+        setSuccess('Organizer created successfully!')
+      }
       setShowCreateModal(false)
-      setCreateForm({ name: '', email: '', password: '' })
+      setCreateForm({ name: '', email: '', password: '', role: 'organizer' })
       loadUsers()
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Error creating organizer')
+      setError(err.response?.data?.error || `Error creating ${createForm.role}`)
     }
   }
 
@@ -98,7 +104,7 @@ export default function AdminUsersPage() {
             onClick={() => setShowCreateModal(true)}
             className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
           >
-            + Create Organizer
+            + Create User
           </button>
         </div>
 
@@ -205,8 +211,19 @@ export default function AdminUsersPage() {
         {showCreateModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Create Organizer</h2>
-              <form onSubmit={handleCreateOrganizer} className="space-y-4">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">Create User</h2>
+              <form onSubmit={handleCreateUser} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                  <select
+                    value={createForm.role}
+                    onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  >
+                    <option value="organizer">Organizer</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
                   <input
@@ -243,13 +260,13 @@ export default function AdminUsersPage() {
                     type="submit"
                     className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                   >
-                    Create
+                    Create {createForm.role === 'admin' ? 'Admin' : 'Organizer'}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       setShowCreateModal(false)
-                      setCreateForm({ name: '', email: '', password: '' })
+                      setCreateForm({ name: '', email: '', password: '', role: 'organizer' })
                       setError('')
                     }}
                     className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
