@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile } from 'fs/promises';
-import { join } from 'path';
 import prisma from '@/lib/prisma';
 import { PulseEngine } from '@/lib/pulseEngine';
 import { getAuthUser, unauthorizedResponse, forbiddenResponse } from '@/lib/auth';
+import { uploadImage } from '@/lib/cloudinary';
 
 export async function GET(req: NextRequest) {
   // Use a timeout to ensure response within 1s
@@ -133,17 +132,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    let posterUrl = null;
+    let posterUrl: string | null = null;
     if (file) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
-
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-      const filename = `poster-${uniqueSuffix}${file.name.substring(file.name.lastIndexOf('.'))}`;
-      const path = join(process.cwd(), 'public', 'uploads', 'posters', filename);
-
-      await writeFile(path, buffer);
-      posterUrl = `/uploads/posters/${filename}`;
+      // Upload to Cloudinary; fall back to null if it fails
+      try {
+        posterUrl = await uploadImage(buffer, 'eventpulse/posters');
+      } catch (err) {
+        console.error('Cloudinary upload failed, continuing without poster:', err);
+        posterUrl = null;
+      }
     }
 
     const event = await prisma.event.create({
