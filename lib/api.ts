@@ -98,7 +98,7 @@ export const toggleLike = async (eventId: string) => {
 }
 
 export const checkLikeStatus = async (eventId: string) => {
-  const response = await api.get(`/interactions/${eventId}/like-status`)
+  const response = await api.get(`/interactions/${eventId}/status`)
   return response.data
 }
 
@@ -115,6 +115,18 @@ export const checkIn = async (eventId: string) => {
 export const getInteractionStatus = async (eventId: string) => {
   const response = await api.get(`/interactions/${eventId}/status`)
   return response.data
+}
+
+// Tickets API
+export const ticketAPI = {
+  createOrder: async (data: { eventId: number; ticketType: string; quantity: number; totalPrice: number; paymentMethod: string }) => {
+    const response = await api.post('/orders', data)
+    return response.data
+  },
+  getMyTickets: async () => {
+    const response = await api.get('/orders/my-tickets')
+    return response.data
+  },
 }
 
 // Analytics API

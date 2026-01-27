@@ -8,7 +8,7 @@ export async function GET(
 ) {
   try {
     const eventId = parseInt(params.id);
-    const user = getAuthUser(req);
+    const user = await getAuthUser(req);
     if (!user) return unauthorizedResponse();
 
     const [like, checkin] = await Promise.all([

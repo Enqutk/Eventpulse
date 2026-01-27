@@ -12,89 +12,62 @@ interface EventFiltersProps {
 }
 
 export default function EventFilters({ filters, onFilterChange }: EventFiltersProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
-
   const handleChange = (key: string, value: string) => {
     onFilterChange({ ...filters, [key]: value })
   }
 
   const sortOptions = [
-    { value: 'trending', label: '🔥 Trending' },
-    { value: 'upcoming', label: '📅 Upcoming' },
-    { value: 'nearby', label: '📍 Nearby' }
+    { value: 'trending', label: 'Trending' },
+    { value: 'upcoming', label: 'Upcoming' },
+    { value: 'nearby', label: 'Nearby' }
   ]
 
   const statusOptions = [
-    { value: '', label: 'All' },
+    { value: '', label: 'All Status' },
     { value: 'upcoming', label: 'Upcoming' },
     { value: 'live', label: 'Live' },
     { value: 'ended', label: 'Ended' }
   ]
 
   const categoryOptions = [
-    { value: '', label: 'All' },
+    { value: '', label: 'All Categories' },
     { value: 'Technology', label: 'Tech' },
     { value: 'Music', label: 'Music' },
     { value: 'Sports', label: 'Sports' },
-    { value: 'Education', label: 'Edu' },
-    { value: 'Business', label: 'Biz' },
-    { value: 'Arts', label: 'Arts' },
-    { value: 'Social', label: 'Social' },
-    { value: 'Other', label: 'Other' }
+    { value: 'Education', label: 'Education' },
+    { value: 'Business', label: 'Business' },
   ]
 
-  const activeFiltersCount = [filters.status, filters.category].filter(Boolean).length
-
   return (
-    <div className="w-full">
-      {/* Compact Filter Bar - TikTok Style */}
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-2 -mx-1 px-1">
-        {/* Sort - Always Visible */}
+    <div className="w-full flex items-center gap-3 overflow-x-auto scrollbar-hide py-2">
+      {/* Sort Section */}
+      <div className="flex gap-2">
         {sortOptions.map((option) => (
           <button
             key={option.value}
             onClick={() => handleChange('sort', option.value)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
-              filters.sort === option.value
-                ? 'bg-black text-white shadow-md'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap border ${filters.sort === option.value
+                ? 'bg-purple-600 border-purple-500 text-white shadow-[0_0_15px_rgba(147,51,234,0.4)]'
+                : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white'
+              }`}
           >
             {option.label}
           </button>
         ))}
+      </div>
 
-        {/* Divider */}
-        <div className="h-6 w-px bg-gray-300 flex-shrink-0"></div>
+      <div className="h-4 w-px bg-white/10 mx-2 flex-shrink-0"></div>
 
-        {/* Status - Compact */}
-        {statusOptions.map((option) => (
-          <button
-            key={option.value}
-            onClick={() => handleChange('status', option.value)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
-              filters.status === option.value
-                ? 'bg-black text-white shadow-md'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-
-        {/* Divider */}
-        <div className="h-6 w-px bg-gray-300 flex-shrink-0"></div>
-
-        {/* Category - Compact */}
+      {/* Category Section */}
+      <div className="flex gap-2">
         {categoryOptions.map((option) => (
           <button
             key={option.value}
             onClick={() => handleChange('category', option.value)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
-              filters.category === option.value
-                ? 'bg-black text-white shadow-md'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap border ${filters.category === option.value
+                ? 'bg-white text-black border-white'
+                : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white'
+              }`}
           >
             {option.label}
           </button>

@@ -31,7 +31,7 @@ export default function AnalyticsPage() {
     }
   }
 
-  if (!user || user.role !== 'organizer') {
+  if (!user || user.role ==='attendee') {
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />

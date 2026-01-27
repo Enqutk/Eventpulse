@@ -26,6 +26,7 @@ model User {
   eventShares     EventShare[]
   eventCheckins   EventCheckin[]
   eventComments   EventComment[]
+  ticketOrders    TicketOrder[]
 
   @@map("users")
 }
@@ -59,6 +60,7 @@ model Event {
   checkins      EventCheckin[]
   comments      EventComment[]
   pulseHistory  PulseHistory[]
+  ticketOrders  TicketOrder[]
 
   @@index([eventDate], map: "idx_event_date")
   @@index([status], map: "idx_status")
@@ -170,5 +172,34 @@ enum EventStatus {
   ENDED
 
   @@map("event_status")
+}
+
+model TicketOrder {
+  id            Int          @id @default(autoincrement())
+  userId        Int          @map("user_id")
+  eventId       Int          @map("event_id")
+  ticketType    String       @default("Regular") @map("ticket_type")
+  quantity      Int          @default(1)
+  totalPrice    Decimal      @map("total_price") @db.Decimal(10, 2)
+  status        TicketStatus @default(PENDING)
+  paymentMethod String?      @map("payment_method")
+  transactionId String?      @unique @map("transaction_id")
+  ticketCode    String?      @unique @map("ticket_code")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("ticket_orders")
+}
+
+enum TicketStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+
+  @@map("ticket_status")
 }
 
