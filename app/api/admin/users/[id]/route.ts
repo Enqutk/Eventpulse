@@ -21,9 +21,10 @@ export async function GET(
         role: true,
         createdAt: true,
         _count: {
+          // Use actual Prisma relation field names from the User model
           select: {
-            orders: true,
-            events: true
+            ticketOrders: true,
+            organizedEvents: true
           }
         }
       }
