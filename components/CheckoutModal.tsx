@@ -8,7 +8,7 @@ interface CheckoutModalProps {
   event: {
     id: number
     title: string
-    price?: number // Assuming a price or default
+    price?: number | string
   }
   isOpen: boolean
   onClose: () => void
@@ -22,13 +22,16 @@ export default function CheckoutModal({ event, isOpen, onClose }: CheckoutModalP
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
+  // Dynamic pricing based on event price
+  const basePrice = event.price ? (typeof event.price === 'string' ? parseFloat(event.price) : event.price) : 500
+
   const pricePerTicketMap: Record<string, number> = {
-    'Regular': 500,
-    'VIP': 1000,
-    'VVIP': 2500
+    'Regular': basePrice,
+    'VIP': basePrice * 2,
+    'VVIP': basePrice * 5
   }
 
-  const pricePerTicket = pricePerTicketMap[ticketType] || 500
+  const pricePerTicket = pricePerTicketMap[ticketType] || basePrice
   const totalPrice = pricePerTicket * quantity
 
   if (!isOpen) return null
