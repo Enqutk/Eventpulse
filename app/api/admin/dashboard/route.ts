@@ -3,6 +3,9 @@ import prisma from '@/lib/prisma';
 import { UserRole } from '@prisma/client';
 import { getAuthUser, unauthorizedResponse, forbiddenResponse } from '@/lib/auth';
 
+// This route reads request headers for auth, so force dynamic rendering
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     const user = getAuthUser(req);
